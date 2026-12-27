@@ -18,7 +18,9 @@
 html{background:#e9d3b8}
 body{font:17px/1.55 Marcellus,Georgia,serif;color:var(--wine);overflow-x:clip;-webkit-font-smoothing:antialiased}
 .stage{position:fixed;top:0;left:50%;width:var(--w);height:100lvh;transform:translateX(-50%);overflow:hidden;background:linear-gradient(#f9ebd9,#f3dcc2);box-shadow:0 0 60px rgba(75,18,48,.18)}
+#track{pointer-events:none}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video{transform:scale(1.1);will-change:transform}
 .stage canvas{pointer-events:none}
 .mehndi-wash{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(51,87,61,.18),transparent 42%,rgba(144,35,91,.12)),radial-gradient(circle at 80% 75%,rgba(218,151,60,.13),transparent 55%)}
 .card{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 7svh) 26px 0;text-align:center;visibility:hidden}
@@ -116,7 +118,7 @@ form .btn{margin:6px 0 0}
 <script>
 /* ============ EDIT ONLY THIS BLOCK. Empty "" or [] = that part disappears. ============ */
 const DATA = {
-  "video": "https://res.cloudinary.com/fsvloqli/video/upload/fl_original/v1798231831/haveli.mp4",
+  "video": "haveli-scroll.mp4",
   "music": "wedding-invite-song.mp3",
   "first": {
     "name": "Shraddha",
@@ -262,7 +264,7 @@ const SCENES = [
   { at: [13.96, 15.3],  cards: N.list, two: N.two, night: 1 },
   { at: [17.5, 17.6],   cards: R.list, two: R.two, night: 1 }
 ];
-const stage = $("stage"), mehndiWash = $("mehndi-wash"), film = { t: 0 }, HOLD = 78, PACE = 46; // screen-percent of scroll per card, and per second of film
+const stage = $("stage"), mehndiWash = $("mehndi-wash"), film = { t: 0 }, HOLD = 52, PACE = 34; // screen-percent of scroll per card, and per second of film
 gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
 const tl = gsap.timeline({ defaults: { ease: "none" } });
 let y = 0, last = 0;
@@ -278,48 +280,36 @@ SCENES.forEach((s, i) => {
   if (s.mehndi) tl.fromTo(mehndiWash, { opacity: 0 }, { opacity: 1, duration: 22, ease: "power2.inOut" }, y - 20)
     .to(mehndiWash, { opacity: 0, duration: 22, ease: "power2.inOut" }, y + hold - 22);
   if (i) s.cards.forEach((html, k) => {
-    const el = document.createElement("div"), at = y + k * HOLD, end = i === SCENES.length - 1 && k === s.cards.length - 1;
+    const el = document.createElement("div"), at = y + k * HOLD;
     el.className = "card" + (s.night ? " night" : "") + (s.mehndi ? " mehndi" : "") + (s.two ? " two" : ""); el.innerHTML = html; stage.append(el);
-    gsap.set(el, { autoAlpha: 0, y: 18 });
-    cardWindows.push({ el, start: at - 16, end: end ? Infinity : at + HOLD - 16, opening: i <= 2 });
+    cardWindows.push({ el, start: at - 14 });
   });
   y += hold;
 });
 const vh = () => stage.offsetHeight / 100;
 const size = () => $("track").style.height = (y + 100) * vh() + "px"; size();
-ScrollTrigger.create({ animation: tl, trigger: "#track", start: "top top", end: () => "+=" + y * vh(), scrub: calm ? true : .5 });
-let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; size(); ScrollTrigger.refresh(); } });
+ScrollTrigger.create({ animation: tl, trigger: "#track", start: "top top", end: () => "+=" + y * vh(), scrub: true });
+let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; size(); ScrollTrigger.refresh(); } showCardsForScroll(); });
 
-/* Text changes complete in real time, even when the visitor scrolls very slowly. */
-let activeCard = -1, firstCardPaint = true;
-function showCardForFilm() {
-  const position = tl.time();
-  let next = cardWindows.findIndex(card => position >= card.start && position < card.end);
-  if (activeCard >= 0 && next !== activeCard) {
-    const current = cardWindows[activeCard];
-    if (position >= current.start - 4 && position < current.end + 4) next = activeCard;
-  }
-  if (next === activeCard && !firstCardPaint) return;
-  const previous = activeCard;
-  activeCard = next;
-  for (let i = 0; i < cardWindows.length; i++) {
-    if (i === next || i === previous) continue;
-    gsap.killTweensOf(cardWindows[i].el);
-    gsap.set(cardWindows[i].el, { autoAlpha: 0, y: 18 });
-  }
-  if (previous >= 0 && previous !== next) {
-    const el = cardWindows[previous].el;
-    gsap.to(el, { autoAlpha: 0, y: calm ? 0 : -16, duration: calm ? 0 : .7, ease: "power2.inOut", overwrite: true });
-  }
-  if (next >= 0) {
-    const { el, opening } = cardWindows[next];
-    if (firstCardPaint) gsap.set(el, { autoAlpha: 1, y: 0 });
-    else gsap.fromTo(el, { autoAlpha: 0, y: calm ? 0 : 18 }, { autoAlpha: 1, y: 0, duration: calm ? 0 : (opening ? 1.05 : .85), ease: "power2.out", overwrite: true });
-  }
-  firstCardPaint = false;
+/* Every small scroll movement updates the text, including during scene changes. */
+const clamp01 = n => Math.max(0, Math.min(1, n));
+const smooth = n => { const t = clamp01(n); return t * t * (3 - 2 * t); };
+function showCardsForScroll() {
+  const position = scrollY / vh(), fade = 24;
+  cardWindows.forEach((card, i) => {
+    const next = cardWindows[i + 1];
+    const enter = smooth((position - card.start + fade / 2) / fade);
+    const exit = next ? 1 - smooth((position - next.start + fade / 2) / fade) : 1;
+    const opacity = enter * exit;
+    const travel = next ? next.start - card.start : HOLD;
+    const drift = calm ? 0 : 16 - 32 * clamp01((position - card.start) / travel);
+    card.el.style.opacity = opacity;
+    card.el.style.visibility = opacity > .001 ? "visible" : "hidden";
+    card.el.style.transform = `translate3d(0,${drift + (1 - enter) * 12 - (1 - exit) * 12}px,0)`;
+  });
 }
-gsap.ticker.add(showCardForFilm);
-showCardForFilm();
+addEventListener("scroll", showCardsForScroll, { passive: true });
+showCardsForScroll();
 
 /* The visitor's scroll controls the film; their first gesture starts the music. */
 const music = DATA.music ? new Audio(DATA.music) : null;
@@ -361,17 +351,18 @@ addEventListener("touchend", wake, { once: true });
 })();
 
 /* 3. petals by day, golden sparks by night */
-const cv = $("petals"), g = cv.getContext("2d"); let cw, ch, vy = 0, sy = scrollY;
+const cv = $("petals"), g = cv.getContext("2d"); let cw, ch, sy = scrollY;
 const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); cw = stage.clientWidth; ch = stage.clientHeight; cv.width = cw * d; cv.height = ch * d; g.setTransform(d, 0, 0, d, 0, 0); }; fit(); addEventListener("resize", fit);
-const bits = Array.from({ length: calm ? 0 : 18 }, () => ({ x: Math.random(), y: Math.random(), s: 5 + Math.random() * 7, a: Math.random() * 7, w: .4 + Math.random(), c: ["#d43a7c", "#f08fae", "#ee9a2c"][Math.random() * 3 | 0] }));
+const bits = Array.from({ length: calm ? 0 : 22 }, () => ({ x: Math.random(), y: Math.random(), s: 5 + Math.random() * 7, a: Math.random() * 7, w: .4 + Math.random(), c: ["#d43a7c", "#f08fae", "#ee9a2c"][Math.random() * 3 | 0] }));
 function frame() {
   requestAnimationFrame(frame); if (document.hidden) return;
-  now = calm ? film.t : now + (film.t - now) * .22;
-  if (ready && !v.seeking && Math.abs(v.currentTime - now) > .02) v.currentTime = now;
-  vy += ((scrollY - sy) * .02 - vy) * .1; sy = scrollY; g.clearRect(0, 0, cw, ch);
+  now = film.t;
+  if (ready && !v.seeking && Math.abs(v.currentTime - now) > .006) v.currentTime = now;
+  if (scrollY !== sy && !calm) v.style.transform = `translate3d(0,${Math.sin(scrollY / vh() * 1.2) * 2.5}%,0) scale(1.1)`;
+  const scrollDelta = scrollY - sy; sy = scrollY; g.clearRect(0, 0, cw, ch);
   const dark = now > 12.6;
   for (const b of bits) {
-    b.a += .012 * b.w; b.y += (dark ? -.0007 : .0011) * b.w - vy * .012; b.x += Math.sin(b.a) * .0009;
+    b.a += .012 * b.w; b.y += (dark ? -.0007 : .0011) * b.w - scrollDelta / ch * .75; b.x += Math.sin(b.a) * .0009;
     if (b.y > 1.05) b.y = -.05; if (b.y < -.05) b.y = 1.05;
     g.save(); g.translate(b.x * cw, b.y * ch);
     if (dark) { g.globalAlpha = .35 + .4 * Math.sin(b.a * 3); g.fillStyle = "#ffcf7a"; g.beginPath(); g.arc(0, 0, b.s * .2, 0, 7); g.fill(); }
