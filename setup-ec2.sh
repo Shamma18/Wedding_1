@@ -7,10 +7,9 @@ set -euo pipefail
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 CARD_FILE="$SCRIPT_DIR/index.html"
 MUSIC_FILE="$SCRIPT_DIR/wedding-invite-song.mp3"
-VIDEO_FILE="$SCRIPT_DIR/haveli-scroll.mp4"
 
-if [[ ! -f "$CARD_FILE" || ! -f "$MUSIC_FILE" || ! -f "$VIDEO_FILE" ]]; then
-  echo "index.html, wedding-invite-song.mp3, and haveli-scroll.mp4 must be beside this script." >&2
+if [[ ! -f "$CARD_FILE" || ! -f "$MUSIC_FILE" ]]; then
+  echo "index.html and wedding-invite-song.mp3 must be beside this script." >&2
   exit 2
 fi
 
@@ -32,10 +31,8 @@ if [[ -f "$WEB_ROOT/index.html" ]]; then
 fi
 install -m 0644 "$CARD_FILE" "$WEB_ROOT/index.html"
 install -m 0644 "$MUSIC_FILE" "$WEB_ROOT/wedding-invite-song.mp3"
-install -m 0644 "$VIDEO_FILE" "$WEB_ROOT/haveli-scroll.mp4"
 nginx -t
 systemctl enable --now nginx
 systemctl reload nginx
 curl -fsS http://127.0.0.1/ | grep -Fq 'Wedding Celebrations'
-curl -fsSI -o /dev/null http://127.0.0.1/haveli-scroll.mp4
 echo "Wedding website is live. Open the EC2 public IP in a browser."

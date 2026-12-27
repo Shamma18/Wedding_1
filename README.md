@@ -1,13 +1,12 @@
 # Shraddha & Satyam wedding website
 
-This folder contains the complete site code. `index.html` includes the layout, styles, wording, event timeline, animation, and JavaScript. The Home Bus wedding invite song is included as `wedding-invite-song.mp3`. The wedding film is included as `haveli-scroll.mp4`, encoded so phones can seek directly to each frame. Fonts and the GSAP library still load from public URLs, so visitors need an internet connection.
+This folder contains the complete site code. `index.html` includes the layout, styles, wording, event timeline, animation, and JavaScript. The Home Bus wedding invite song is included as `wedding-invite-song.mp3`. The wedding film, fonts, and GSAP library are loaded from the public URLs in `index.html`, so visitors need an internet connection.
 
-The visitor scrolls through the invitation at their own pace. Small scrolls update the card transitions, video pan, and petals or sparks directly, including during the opening invitation. The film advances to the nearest available frame. Nothing advances automatically. The music starts after a visitor gesture; if a browser blocks sound, a small message asks the visitor to tap anywhere. No playback buttons appear.
+The visitor scrolls through the invitation, and the film follows that scroll. The text transitions finish smoothly even if someone scrolls slowly or pauses during the opening invitation. Nothing advances automatically. The music starts after a visitor gesture; if a browser blocks sound, a small message asks the visitor to tap anywhere. No playback buttons appear.
 
 ## Files
 
 - `index.html` — website; edit the `DATA` block near the top of its script to change names, dates, events, or the venue.
-- `haveli-scroll.mp4` — mobile-sized film with every frame available for direct seeking.
 - `wedding-invite-song.mp3` — the wedding invite song supplied from Home Bus.
 - `setup-ec2.sh` — run **on EC2** after cloning this repository from GitHub.
 - `deploy-ec2.sh` — optional direct upload from your computer using an SSH key.
