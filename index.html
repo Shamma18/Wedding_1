@@ -17,11 +17,17 @@
 *{box-sizing:border-box;margin:0;min-width:0}
 html{background:#e9d3b8}
 body{font:17px/1.55 Marcellus,Georgia,serif;color:var(--wine);overflow-x:clip;-webkit-font-smoothing:antialiased}
-.stage{position:fixed;top:0;left:50%;width:var(--w);height:100lvh;transform:translateX(-50%);overflow:hidden;background:linear-gradient(#f9ebd9,#f3dcc2);box-shadow:0 0 60px rgba(75,18,48,.18)}
+.stage{position:fixed;top:0;left:50%;width:var(--w);height:100lvh;transform:translateX(-50%);overflow:hidden;background:linear-gradient(#f9ebd9,#f3dcc2);box-shadow:0 0 60px rgba(75,18,48,.18);cursor:pointer;touch-action:pan-y}
+.stage:focus-visible{outline:3px solid var(--gold);outline-offset:-6px}
+#track{height:100lvh;pointer-events:none}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video{transform:scale(1.08);transition:transform 2.4s cubic-bezier(.2,.7,.2,1);will-change:transform}
 .stage canvas{pointer-events:none}
-.mehndi-wash{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(51,87,61,.18),transparent 42%,rgba(144,35,91,.12)),radial-gradient(circle at 80% 75%,rgba(218,151,60,.13),transparent 55%)}
-.card{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 7svh) 26px 0;text-align:center;visibility:hidden}
+.mehndi-wash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease;background:linear-gradient(180deg,rgba(51,87,61,.18),transparent 42%,rgba(144,35,91,.12)),radial-gradient(circle at 80% 75%,rgba(218,151,60,.13),transparent 55%)}
+.mehndi-wash.active{opacity:1}
+.card{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 7svh) 26px 0;text-align:center;visibility:hidden;opacity:0;transform:translateY(18px);transition:opacity .85s ease,transform .85s cubic-bezier(.2,.7,.2,1),visibility 0s linear .85s}
+.card.active{visibility:visible;opacity:1;transform:translateY(0);transition:opacity .95s ease,transform .95s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.card.exit{visibility:visible;opacity:0;transform:translateY(-14px)}
 .card::before{content:"";position:absolute;inset:-6% -20% -14%;z-index:-1;background:radial-gradient(closest-side,rgba(255,246,230,.88),rgba(255,246,230,.55) 55%,transparent)}
 .card.mehndi::before{background:radial-gradient(closest-side,rgba(255,249,229,.94),rgba(248,239,216,.67) 56%,transparent)}
 .card.night{color:var(--cream)}.card.night::before{background:radial-gradient(closest-side,rgba(44,20,38,.6),transparent)}
@@ -52,8 +58,8 @@ body{font:17px/1.55 Marcellus,Georgia,serif;color:var(--wine);overflow-x:clip;-w
 .card .family+.and{margin-top:8px}
 .scroll-hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 13svh);text-align:center;pointer-events:none}
 .scroll-hint span{display:inline-block;padding:10px 22px;border-radius:99px;background:rgba(255,246,230,.93);color:var(--rani);box-shadow:0 6px 24px rgba(75,18,48,.22)}
-.scroll-hint i{display:block;width:1px;height:34px;margin:10px auto 0;background:var(--rani);transform-origin:top;animation:drip 1.8s infinite}
-@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.scroll-hint i{display:block;width:8px;height:8px;margin:12px auto 0;border:1px solid var(--rani);transform:rotate(45deg);animation:hintPulse 2s infinite}
+@keyframes hintPulse{50%{opacity:.4;transform:rotate(45deg) scale(.7)}}
 .music-hint{position:fixed;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);padding:10px 18px;border-radius:99px;background:rgba(255,248,234,.95);color:var(--rani);font-size:13px;text-align:center;box-shadow:0 6px 25px rgba(75,18,48,.18);pointer-events:none}
 .music-hint[hidden]{display:none}
 .load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--ivory);transition:opacity .9s,visibility .9s}
@@ -101,22 +107,20 @@ form .btn{margin:6px 0 0}
 .end-flourish span{width:8px;height:8px;border:1px solid #ffd894;transform:rotate(45deg)}
 .end .end-line{max-width:310px;margin:18px auto 0;font-size:16px;line-height:1.5}
 .end .end-signoff{margin-top:24px;font-size:17px}
-@media(prefers-reduced-motion:reduce){.scroll-hint i{animation:none}}
+@media(prefers-reduced-motion:reduce){.scroll-hint i{animation:none}.stage video,.mehndi-wash,.card,.card.active{transition:none}}
 </style>
 </head>
 <body>
 <div class="load" id="load"><b id="mono"></b><u><s id="bar"></s></u></div>
-<div class="stage" id="stage"><video id="film" muted playsinline preload="auto" aria-hidden="true"></video><div class="mehndi-wash" id="mehndi-wash" aria-hidden="true"></div><canvas id="petals" aria-hidden="true"></canvas></div>
+<div class="stage" id="stage" role="button" tabindex="0" aria-label="Tap to open the invitation"><video id="film" muted playsinline preload="auto" poster="haveli-poster.jpg" aria-hidden="true"></video><div class="mehndi-wash" id="mehndi-wash" aria-hidden="true"></div><canvas id="petals" aria-hidden="true"></canvas></div>
 <div id="track"></div>
 <main class="sheet" id="sheet"></main>
 <div class="music-hint" id="music-hint" aria-live="polite" hidden>Tap anywhere to hear the music</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script>
 /* ============ EDIT ONLY THIS BLOCK. Empty "" or [] = that part disappears. ============ */
 const DATA = {
-  "video": "https://res.cloudinary.com/fsvloqli/video/upload/fl_original/v1798231831/haveli.mp4",
+  "video": "haveli-scroll.mp4",
   "music": "wedding-invite-song.mp3",
   "first": {
     "name": "Shraddha",
@@ -201,7 +205,9 @@ const DATA = {
   "words": {
     "and": "and",
     "blessings": "A heartfelt invitation from",
-    "open": "Scroll to open the invitation",
+    "open": "Tap to open the invitation",
+    "next": "Tap to continue",
+    "details": "Tap or scroll for details",
     "countdown": "Until the wedding day",
     "days": "Days",
     "hours": "Hours",
@@ -262,66 +268,104 @@ const SCENES = [
   { at: [13.96, 15.3],  cards: N.list, two: N.two, night: 1 },
   { at: [17.5, 17.6],   cards: R.list, two: R.two, night: 1 }
 ];
-const stage = $("stage"), mehndiWash = $("mehndi-wash"), film = { t: 0 }, HOLD = 78, PACE = 46; // screen-percent of scroll per card, and per second of film
-gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
-const tl = gsap.timeline({ defaults: { ease: "none" } });
-let y = 0, last = 0;
-const cardWindows = [];
+/* Each tap plays the next film passage at its natural frame rate. */
+const stage = $("stage"), mehndiWash = $("mehndi-wash"), v = $("film");
+const steps = SCENES.slice(1).flatMap(scene => scene.cards.filter(Boolean).map(html => {
+  const el = document.createElement("div");
+  el.className = "card" + (scene.night ? " night" : "") + (scene.mehndi ? " mehndi" : "") + (scene.two ? " two" : "");
+  el.innerHTML = html;
+  stage.append(el);
+  return { el, time: scene.at[1], mehndi: !!scene.mehndi };
+}));
 stage.insertAdjacentHTML("beforeend", `<div class="scroll-hint" id="scroll-hint"><span>${esc(W.open)}</span><i></i></div>`);
-tl.to("#scroll-hint", { autoAlpha: 0, duration: 14 }, 4);
-SCENES.forEach((s, i) => {
-  const go = (s.at[0] - last) * PACE;
-  if (i) { tl.to(film, { t: s.at[0], duration: go }, y); y += go; }
-  last = s.at[0];
-  const hold = i ? s.cards.length * HOLD : 18;
-  if (s.cards.length) { tl.to(film, { t: s.at[1], duration: hold }, y); last = s.at[1]; }
-  if (s.mehndi) tl.fromTo(mehndiWash, { opacity: 0 }, { opacity: 1, duration: 22, ease: "power2.inOut" }, y - 20)
-    .to(mehndiWash, { opacity: 0, duration: 22, ease: "power2.inOut" }, y + hold - 22);
-  if (i) s.cards.forEach((html, k) => {
-    const el = document.createElement("div"), at = y + k * HOLD, end = i === SCENES.length - 1 && k === s.cards.length - 1;
-    el.className = "card" + (s.night ? " night" : "") + (s.mehndi ? " mehndi" : "") + (s.two ? " two" : ""); el.innerHTML = html; stage.append(el);
-    gsap.set(el, { autoAlpha: 0, y: 18 });
-    cardWindows.push({ el, start: at - 16, end: end ? Infinity : at + HOLD - 16, opening: i <= 2 });
-  });
-  y += hold;
-});
-const vh = () => stage.offsetHeight / 100;
-const size = () => $("track").style.height = (y + 100) * vh() + "px"; size();
-ScrollTrigger.create({ animation: tl, trigger: "#track", start: "top top", end: () => "+=" + y * vh(), scrub: calm ? true : .5 });
-let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; size(); ScrollTrigger.refresh(); } });
-
-/* Text changes complete in real time, even when the visitor scrolls very slowly. */
-let activeCard = -1, firstCardPaint = true;
-function showCardForFilm() {
-  const position = tl.time();
-  let next = cardWindows.findIndex(card => position >= card.start && position < card.end);
-  if (activeCard >= 0 && next !== activeCard) {
-    const current = cardWindows[activeCard];
-    if (position >= current.start - 4 && position < current.end + 4) next = activeCard;
+const hint = $("scroll-hint").querySelector("span");
+let currentStep = -1, moving = false, playingTo = null, videoReady = false, opened = false, frameWatch = 0, stallTimer = 0, finishPlayback = null;
+v.playbackRate = .9;
+const camera = ["scale(1.08)", "translate3d(0,-1.2%,0) scale(1.11)", "translate3d(0,1%,0) scale(1.09)", "translate3d(0,-.8%,0) scale(1.1)"];
+const reveal = index => {
+  currentStep = index;
+  const step = steps[index];
+  if (videoReady && v.currentTime < step.time - .1) {
+    try { v.currentTime = step.time; } catch {}
   }
-  if (next === activeCard && !firstCardPaint) return;
-  const previous = activeCard;
-  activeCard = next;
-  for (let i = 0; i < cardWindows.length; i++) {
-    if (i === next || i === previous) continue;
-    gsap.killTweensOf(cardWindows[i].el);
-    gsap.set(cardWindows[i].el, { autoAlpha: 0, y: 18 });
+  requestAnimationFrame(() => step.el.classList.add("active"));
+  hint.textContent = index === steps.length - 1 ? W.details : W.next;
+  stage.setAttribute("aria-label", hint.textContent);
+  setTimeout(() => { moving = false; }, calm ? 0 : 950);
+};
+function advance() {
+  if (moving || !opened) return;
+  if (currentStep === steps.length - 1) {
+    $("sheet").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    return;
   }
-  if (previous >= 0 && previous !== next) {
-    const el = cardWindows[previous].el;
-    gsap.to(el, { autoAlpha: 0, y: calm ? 0 : -16, duration: calm ? 0 : .7, ease: "power2.inOut", overwrite: true });
+  moving = true;
+  tryMusic();
+  if (currentStep >= 0) {
+    const old = steps[currentStep].el;
+    old.classList.remove("active");
+    old.classList.add("exit");
+    setTimeout(() => old.classList.remove("exit"), 950);
   }
-  if (next >= 0) {
-    const { el, opening } = cardWindows[next];
-    if (firstCardPaint) gsap.set(el, { autoAlpha: 1, y: 0 });
-    else gsap.fromTo(el, { autoAlpha: 0, y: calm ? 0 : 18 }, { autoAlpha: 1, y: 0, duration: calm ? 0 : (opening ? 1.05 : .85), ease: "power2.out", overwrite: true });
+  const nextIndex = currentStep + 1, next = steps[nextIndex], target = next.time;
+  mehndiWash.classList.toggle("active", next.mehndi);
+  v.style.transform = camera[nextIndex % camera.length];
+  if (!videoReady || target <= v.currentTime + .08) {
+    if (!videoReady) try { v.currentTime = target; } catch {}
+    setTimeout(() => reveal(nextIndex), calm ? 0 : 440);
+    return;
   }
-  firstCardPaint = false;
+  playingTo = target;
+  let stopped = false;
+  const finish = () => {
+    if (stopped) return;
+    stopped = true;
+    cancelAnimationFrame(frameWatch);
+    clearTimeout(stallTimer);
+    v.pause();
+    playingTo = null;
+    finishPlayback = null;
+    const settle = () => reveal(nextIndex);
+    if (Math.abs(v.currentTime - target) > .035) {
+      let settled = false;
+      const once = () => { if (!settled) { settled = true; settle(); } };
+      v.addEventListener("seeked", once, { once: true });
+      try { v.currentTime = target; } catch { once(); }
+      setTimeout(once, 700);
+    } else settle();
+  };
+  const watch = () => {
+    if (v.currentTime >= target - .02 || v.ended) finish();
+    else frameWatch = requestAnimationFrame(watch);
+  };
+  finishPlayback = finish;
+  const guard = () => {
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(() => {
+      if (document.hidden) guard();
+      else finish();
+    }, Math.max(3000, (target - v.currentTime) / v.playbackRate * 1000 + 2500));
+  };
+  guard();
+  const playback = v.play();
+  if (playback) playback.catch(() => { if (!document.hidden) finish(); });
+  frameWatch = requestAnimationFrame(watch);
 }
-gsap.ticker.add(showCardForFilm);
-showCardForFilm();
+let tapStart = null;
+stage.addEventListener("pointerdown", e => {
+  if (e.isPrimary && e.button === 0) tapStart = { x: e.clientX, y: e.clientY, at: performance.now() };
+});
+stage.addEventListener("pointercancel", () => { tapStart = null; });
+stage.addEventListener("pointerup", e => {
+  if (!tapStart || !e.isPrimary) return;
+  const tap = tapStart; tapStart = null;
+  if (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= 12 && performance.now() - tap.at <= 650) advance();
+});
+stage.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advance(); }
+});
 
-/* The visitor's scroll controls the film; their first gesture starts the music. */
+/* Music starts from the first visitor gesture. */
 const music = DATA.music ? new Audio(DATA.music) : null;
 if (music) { music.loop = true; music.preload = "auto"; music.volume = .48; }
 let musicPending = false, musicStarted = false;
@@ -336,20 +380,21 @@ const tryMusic = () => {
 };
 for (const event of ["pointerdown", "touchstart", "wheel", "keydown"]) document.addEventListener(event, tryMusic, { passive: true });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && music) music.pause();
-  else if (musicStarted) tryMusic();
+  if (document.hidden) { if (music) music.pause(); if (playingTo !== null) v.pause(); }
+  else { if (musicStarted) tryMusic(); if (playingTo !== null) v.play().catch(() => finishPlayback?.()); }
 });
 
-/* 2. film: loaded fully first, so every phone can jump to any frame */
-const v = $("film"); let ready = false, now = 0, gone = false;
-const open = () => { if (gone) return; gone = true; $("load").classList.add("done"); };
-// iPhones draw frames only after a first play. Seeking waits until that is over, then goes back to the right frame.
-const wake = async () => { ready = false; try { await Promise.race([v.play(), new Promise(r => setTimeout(r, 800))]); } catch {} v.pause(); v.currentTime = now + .001; ready = true; };
-v.addEventListener("loadedmetadata", () => setTimeout(open, 3500));
-v.addEventListener("loadeddata", () => wake().then(() => setTimeout(open, 250)), { once: true });
-v.addEventListener("loadedmetadata", () => setTimeout(() => ready || wake(), 1500), { once: true });
-v.addEventListener("error", open);
-addEventListener("touchend", wake, { once: true });
+/* Load the complete local film before opening so passages do not buffer mid-scene. */
+const open = () => { if (opened) return; opened = true; $("load").classList.add("done"); };
+setTimeout(open, 12000);
+v.addEventListener("loadedmetadata", () => {
+  videoReady = true;
+  if (!moving && currentStep >= 0) {
+    try { v.currentTime = steps[currentStep].time; } catch {}
+  }
+  setTimeout(open, 250);
+}, { once: true });
+v.addEventListener("error", open, { once: true });
 (async () => {
   try {
     const r = await fetch(DATA.video); if (!r.ok) throw 0;
@@ -357,21 +402,19 @@ addEventListener("touchend", wake, { once: true });
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $("bar").style.transform = `scaleX(${Math.min(1, got / total)})`; }
     v.src = URL.createObjectURL(new Blob(parts, { type: "video/mp4" }));
   } catch { v.src = DATA.video; } // play it straight from the address
-  v.load(); setTimeout(open, 9000);
+  v.load();
 })();
 
-/* 3. petals by day, golden sparks by night */
-const cv = $("petals"), g = cv.getContext("2d"); let cw, ch, vy = 0, sy = scrollY;
+/* Petals by day, golden sparks by night. */
+const cv = $("petals"), g = cv.getContext("2d"); let cw, ch;
 const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); cw = stage.clientWidth; ch = stage.clientHeight; cv.width = cw * d; cv.height = ch * d; g.setTransform(d, 0, 0, d, 0, 0); }; fit(); addEventListener("resize", fit);
-const bits = Array.from({ length: calm ? 0 : 18 }, () => ({ x: Math.random(), y: Math.random(), s: 5 + Math.random() * 7, a: Math.random() * 7, w: .4 + Math.random(), c: ["#d43a7c", "#f08fae", "#ee9a2c"][Math.random() * 3 | 0] }));
+const bits = Array.from({ length: calm ? 0 : 22 }, () => ({ x: Math.random(), y: Math.random(), s: 5 + Math.random() * 7, a: Math.random() * 7, w: .4 + Math.random(), c: ["#d43a7c", "#f08fae", "#ee9a2c"][Math.random() * 3 | 0] }));
 function frame() {
   requestAnimationFrame(frame); if (document.hidden) return;
-  now = calm ? film.t : now + (film.t - now) * .22;
-  if (ready && !v.seeking && Math.abs(v.currentTime - now) > .02) v.currentTime = now;
-  vy += ((scrollY - sy) * .02 - vy) * .1; sy = scrollY; g.clearRect(0, 0, cw, ch);
-  const dark = now > 12.6;
+  g.clearRect(0, 0, cw, ch);
+  const dark = v.currentTime > 12.6;
   for (const b of bits) {
-    b.a += .012 * b.w; b.y += (dark ? -.0007 : .0011) * b.w - vy * .012; b.x += Math.sin(b.a) * .0009;
+    b.a += .012 * b.w; b.y += (dark ? -.0007 : .0011) * b.w; b.x += Math.sin(b.a) * .0009;
     if (b.y > 1.05) b.y = -.05; if (b.y < -.05) b.y = 1.05;
     g.save(); g.translate(b.x * cw, b.y * ch);
     if (dark) { g.globalAlpha = .35 + .4 * Math.sin(b.a * 3); g.fillStyle = "#ffcf7a"; g.beginPath(); g.arc(0, 0, b.s * .2, 0, 7); g.fill(); }
@@ -419,7 +462,6 @@ if (timeline) {
 if (count) { const tick = () => { let s = Math.max(0, (when - Date.now()) / 1000 | 0); for (const [k, n] of [["days", 86400], ["hours", 3600], ["minutes", 60], ["seconds", 1]]) { $("c-" + k).textContent = s / n | 0; s %= n; } }; tick(); setInterval(tick, 1000); }
 if (form) $("rsvp").onsubmit = e => { e.preventDefault(); const yes = $("r-a").selectedIndex === 0;
   location.href = `https://wa.me/${phone}?text=` + encodeURIComponent(`${both}\n${$("r-name").value}: ${$("r-a").value}` + (yes ? `\n${W.guests}: ${$("r-n").value}` : "")); };
-document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
 </script>
 </body>

@@ -14,14 +14,16 @@ EC2_USER=$3
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 CARD_FILE="$SCRIPT_DIR/index.html"
 MUSIC_FILE="$SCRIPT_DIR/wedding-invite-song.mp3"
+VIDEO_FILE="$SCRIPT_DIR/haveli-scroll.mp4"
+POSTER_FILE="$SCRIPT_DIR/haveli-poster.jpg"
 
-if [[ ! -f "$CARD_FILE" || ! -f "$MUSIC_FILE" || ! -f "$KEY_FILE" ]]; then
-  echo "Keep this script beside index.html and wedding-invite-song.mp3, and provide an existing EC2 key file." >&2
+if [[ ! -f "$CARD_FILE" || ! -f "$MUSIC_FILE" || ! -f "$VIDEO_FILE" || ! -f "$POSTER_FILE" || ! -f "$KEY_FILE" ]]; then
+  echo "Keep this script beside index.html, the music, film, and haveli-poster.jpg, and provide an existing EC2 key file." >&2
   exit 2
 fi
 
 echo "Uploading the wedding card..."
-scp -i "$KEY_FILE" -o IdentitiesOnly=yes "$CARD_FILE" "$MUSIC_FILE" \
+scp -i "$KEY_FILE" -o IdentitiesOnly=yes "$CARD_FILE" "$MUSIC_FILE" "$VIDEO_FILE" "$POSTER_FILE" \
   "$EC2_USER@$EC2_HOST:/tmp/"
 
 echo "Installing and configuring the web server..."
@@ -46,11 +48,15 @@ if [[ -f "$WEB_ROOT/index.html" ]]; then
 fi
 sudo install -m 0644 /tmp/index.html "$WEB_ROOT/index.html"
 sudo install -m 0644 /tmp/wedding-invite-song.mp3 "$WEB_ROOT/wedding-invite-song.mp3"
-rm /tmp/index.html /tmp/wedding-invite-song.mp3
+sudo install -m 0644 /tmp/haveli-scroll.mp4 "$WEB_ROOT/haveli-scroll.mp4"
+sudo install -m 0644 /tmp/haveli-poster.jpg "$WEB_ROOT/haveli-poster.jpg"
+rm /tmp/index.html /tmp/wedding-invite-song.mp3 /tmp/haveli-scroll.mp4 /tmp/haveli-poster.jpg
 sudo systemctl enable --now nginx
 sudo nginx -t
 curl -fsS http://127.0.0.1/ -o /tmp/wedding-serve-check.html
 grep -Fq 'Shraddha &amp; Satyam' /tmp/wedding-serve-check.html
+curl -fsSI -o /dev/null http://127.0.0.1/haveli-scroll.mp4
+curl -fsSI -o /dev/null http://127.0.0.1/haveli-poster.jpg
 rm /tmp/wedding-serve-check.html
 echo "The wedding card is being served by Nginx."
 REMOTE

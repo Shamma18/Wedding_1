@@ -1,12 +1,14 @@
 # Shraddha & Satyam wedding website
 
-This folder contains the complete site code. `index.html` includes the layout, styles, wording, event timeline, animation, and JavaScript. The Home Bus wedding invite song is included as `wedding-invite-song.mp3`. The wedding film, fonts, and GSAP library are loaded from the public URLs in `index.html`, so visitors need an internet connection.
+This folder contains the complete site code. `index.html` includes the layout, styles, wording, event timeline, animation, and JavaScript. The Home Bus wedding invite song is included as `wedding-invite-song.mp3`. The wedding film and its opening poster are included locally. The fonts load from public URLs, so visitors need an internet connection for those fonts.
 
-The visitor scrolls through the invitation, and the film follows that scroll. The text transitions finish smoothly even if someone scrolls slowly or pauses during the opening invitation. Nothing advances automatically. The music starts after a visitor gesture; if a browser blocks sound, a small message asks the visitor to tap anywhere. No playback buttons appear.
+Tap the invitation to play each film passage and stop at the next card. Cards that share a scene crossfade with a gentle camera move. After the final card, tap or scroll to the schedule and venue below. Nothing advances automatically. The music starts after a visitor gesture; if a browser blocks sound, a small message asks the visitor to tap anywhere. No playback buttons appear.
 
 ## Files
 
 - `index.html` — website; edit the `DATA` block near the top of its script to change names, dates, events, or the venue.
+- `haveli-scroll.mp4` — mobile-sized film used for the animated invitation.
+- `haveli-poster.jpg` — opening image shown while the film loads.
 - `wedding-invite-song.mp3` — the wedding invite song supplied from Home Bus.
 - `setup-ec2.sh` — run **on EC2** after cloning this repository from GitHub.
 - `deploy-ec2.sh` — optional direct upload from your computer using an SSH key.
